@@ -1,5 +1,5 @@
 {
-  // Lets SwiftPM find open62541 built by Conan (run ./scripts/bootstrap.sh once first).
+  // Lets SwiftPM find libmodbus built by Conan (run ./scripts/bootstrap.sh once first).
   "swift.swiftEnvironmentVariables": {
     "PKG_CONFIG_PATH": "${workspaceFolder}/.conan"
   },
