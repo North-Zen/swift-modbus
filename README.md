@@ -46,7 +46,7 @@ let rtu = try Client(serialDevice: "/dev/tty.usbserial-0001", baud: 19200, parit
 
 // Simulated slave
 let server = try Server(port: 1502, holdingRegisters: 100)
-server.setHoldingRegister(42, at: 0)
+try server.setHoldingRegister(42, at: 0)   // throws ModbusError for an index outside the map
 Thread.detachNewThread { try? server.run() }
 ```
 

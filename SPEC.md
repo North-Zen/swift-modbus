@@ -20,6 +20,7 @@ Addresses are 0-based protocol addresses. Test coverage is **Modbus/TCP only**.
 | REQ-MODBUS-007 | WHEN the Client reads discrete inputs, the Client MUST return the Server discrete input states. | `REQ-MODBUS-007` |
 | REQ-MODBUS-008 | IF a request exceeds the Server map, THEN the Client MUST throw `ModbusError` with `isIllegalDataAddress` true. | `REQ-MODBUS-008` |
 | REQ-MODBUS-009 | IF the read count is outside the protocol limit, THEN the Client MUST throw `ModbusError` before any network I/O. | `REQ-MODBUS-009` |
+| REQ-MODBUS-010 | IF a Server register or coil accessor receives an index outside the map, THEN it MUST throw `ModbusError` and MUST NOT read or write memory. | `REQ-MODBUS-010` |
 
 Protocol limits for REQ-MODBUS-009: 1 to 125 registers, 1 to 2000 bits per read.
 

@@ -21,8 +21,8 @@ import Testing
     func readHoldingRegistersInAddressOrder() throws {
         let server = try startServer(port: 41502); defer { server.stop() }
         let client = try connect(41502)
-        server.setHoldingRegister(1234, at: 3)
-        server.setHoldingRegister(1, at: 10); server.setHoldingRegister(2, at: 11); server.setHoldingRegister(3, at: 12)
+        try server.setHoldingRegister(1234, at: 3)
+        try server.setHoldingRegister(1, at: 10); try server.setHoldingRegister(2, at: 11); try server.setHoldingRegister(3, at: 12)
         #expect(try client.readHoldingRegisters(at: 3, count: 1) == [1234])
         #expect(try client.readHoldingRegisters(at: 10, count: 3) == [1, 2, 3])
     }
@@ -33,8 +33,10 @@ import Testing
         let client = try connect(41503)
         try client.writeRegister(0xBEEF, at: 0)
         try client.writeRegisters([1, 2, 3], at: 10)
-        #expect(server.holdingRegister(at: 0) == 0xBEEF)          // full 16-bit range survives
-        #expect((10...12).map { server.holdingRegister(at: $0) } == [1, 2, 3])
+        let beef = try server.holdingRegister(at: 0)
+        #expect(beef == 0xBEEF)          // full 16-bit range survives
+        let triple = try (10...12).map { try server.holdingRegister(at: $0) }
+        #expect(triple == [1, 2, 3])
         #expect(try client.readHoldingRegisters(at: 10, count: 3) == [1, 2, 3])
     }
 
@@ -42,7 +44,7 @@ import Testing
     func readInputRegisters() throws {
         let server = try startServer(port: 41504); defer { server.stop() }
         let client = try connect(41504)
-        server.setInputRegister(777, at: 4)
+        try server.setInputRegister(777, at: 4)
         #expect(try client.readInputRegisters(at: 4, count: 1) == [777])
     }
 
@@ -52,8 +54,10 @@ import Testing
         let client = try connect(41505)
         try client.writeCoil(true, at: 5)
         try client.writeCoils([true, false, true], at: 8)
-        #expect(server.coil(at: 5))
-        #expect((8...10).map { server.coil(at: $0) } == [true, false, true])
+        let coil5 = try server.coil(at: 5)
+        #expect(coil5)
+        let coils = try (8...10).map { try server.coil(at: $0) }
+        #expect(coils == [true, false, true])
         #expect(try client.readCoils(at: 8, count: 3) == [true, false, true])
     }
 
@@ -61,7 +65,7 @@ import Testing
     func readDiscreteInputs() throws {
         let server = try startServer(port: 41506); defer { server.stop() }
         let client = try connect(41506)
-        server.setDiscreteInput(true, at: 2)
+        try server.setDiscreteInput(true, at: 2)
         #expect(try client.readDiscreteInputs(at: 1, count: 3) == [false, true, false])
     }
 
@@ -91,5 +95,21 @@ import Testing
     func connectFailureThrows() throws {
         let client = try Client(host: "127.0.0.1", port: 41598)
         #expect(throws: ModbusError.self) { try client.connect() }
+    }
+
+    @Test("REQ-MODBUS-010")
+    func serverAccessorsRejectIndexesOutsideTheMap() throws {
+        let server = try Server(port: 41508, coils: 4, discreteInputs: 4, holdingRegisters: 4, inputRegisters: 4)
+        for bad in [-1, 4, 1_000_000] {
+            #expect(throws: ModbusError.self) { try server.setHoldingRegister(1, at: bad) }
+            #expect(throws: ModbusError.self) { _ = try server.holdingRegister(at: bad) }
+            #expect(throws: ModbusError.self) { try server.setInputRegister(1, at: bad) }
+            #expect(throws: ModbusError.self) { try server.setCoil(true, at: bad) }
+            #expect(throws: ModbusError.self) { _ = try server.coil(at: bad) }
+            #expect(throws: ModbusError.self) { try server.setDiscreteInput(true, at: bad) }
+        }
+        try server.setHoldingRegister(9, at: 3)                       // the last valid index still works
+        let last = try server.holdingRegister(at: 3)
+        #expect(last == 9)
     }
 }

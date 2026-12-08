@@ -4,8 +4,9 @@ import Foundation
 /// A Modbus/TCP slave backed by an in-memory register map. Useful for simulators and tests.
 /// Serves one connection at a time.
 public final class Server: @unchecked Sendable {
-    private var ctx: OpaquePointer?
-    private var map: UnsafeMutablePointer<modbus_mapping_t>?
+    private let ctx: OpaquePointer                              // owned; freed in deinit
+    private let map: UnsafeMutablePointer<modbus_mapping_t>   // owned; freed in deinit
+    private let coilCount: Int, discreteCount: Int, holdingCount: Int, inputCount: Int
     private let lock = NSLock()
     private let stopFlag = Flag()
     private let host: String, port: Int
@@ -14,28 +15,36 @@ public final class Server: @unchecked Sendable {
                 coils: Int = 100, discreteInputs: Int = 100,
                 holdingRegisters: Int = 100, inputRegisters: Int = 100) throws {
         self.host = host; self.port = port
+        coilCount = coils; discreteCount = discreteInputs; holdingCount = holdingRegisters; inputCount = inputRegisters
         guard let c = modbus_new_tcp(host, Int32(port)) else { throw ModbusError() }
-        ctx = c
         guard let m = modbus_mapping_new(Int32(coils), Int32(discreteInputs),
                                          Int32(holdingRegisters), Int32(inputRegisters)) else {
-            let e = ModbusError(); modbus_free(c); ctx = nil; throw e
+            let e = ModbusError(); modbus_free(c); throw e
         }
-        map = m
+        ctx = c; map = m
     }
 
     deinit {
-        if let map { modbus_mapping_free(map) }
-        if let ctx { modbus_free(ctx) }
+        modbus_mapping_free(map)
+        modbus_free(ctx)
     }
 
     // MARK: Register map access (thread-safe; indexes are 0-based)
 
-    public func setHoldingRegister(_ value: UInt16, at i: Int) { lock.lock(); map!.pointee.tab_registers[i] = value; lock.unlock() }
-    public func holdingRegister(at i: Int) -> UInt16 { lock.lock(); defer { lock.unlock() }; return map!.pointee.tab_registers[i] }
-    public func setInputRegister(_ value: UInt16, at i: Int) { lock.lock(); map!.pointee.tab_input_registers[i] = value; lock.unlock() }
-    public func setCoil(_ value: Bool, at i: Int) { lock.lock(); map!.pointee.tab_bits[i] = value ? 1 : 0; lock.unlock() }
-    public func coil(at i: Int) -> Bool { lock.lock(); defer { lock.unlock() }; return map!.pointee.tab_bits[i] != 0 }
-    public func setDiscreteInput(_ value: Bool, at i: Int) { lock.lock(); map!.pointee.tab_input_bits[i] = value ? 1 : 0; lock.unlock() }
+    /// Each accessor throws `ModbusError` when the index is outside the map the Server was created with.
+    /// The map is a raw C array: an unchecked index would corrupt memory, so the check happens before any access.
+    public func setHoldingRegister(_ value: UInt16, at i: Int) throws { try withMap(i, holdingCount) { $0.pointee.tab_registers[i] = value } }
+    public func holdingRegister(at i: Int) throws -> UInt16 { try withMap(i, holdingCount) { $0.pointee.tab_registers[i] } }
+    public func setInputRegister(_ value: UInt16, at i: Int) throws { try withMap(i, inputCount) { $0.pointee.tab_input_registers[i] = value } }
+    public func setCoil(_ value: Bool, at i: Int) throws { try withMap(i, coilCount) { $0.pointee.tab_bits[i] = value ? 1 : 0 } }
+    public func coil(at i: Int) throws -> Bool { try withMap(i, coilCount) { $0.pointee.tab_bits[i] != 0 } }
+    public func setDiscreteInput(_ value: Bool, at i: Int) throws { try withMap(i, discreteCount) { $0.pointee.tab_input_bits[i] = value ? 1 : 0 } }
+
+    private func withMap<R>(_ i: Int, _ count: Int, _ body: (UnsafeMutablePointer<modbus_mapping_t>) -> R) throws -> R {
+        guard i >= 0, i < count else { throw ModbusError(message: "index \(i) is outside the map (0..<\(count))") }
+        lock.lock(); defer { lock.unlock() }
+        return body(map)
+    }
 
     // MARK: Serving
 
