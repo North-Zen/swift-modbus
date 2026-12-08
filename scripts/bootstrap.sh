@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fetch/build open62541 from Conan Center and emit pkg-config files into ./.conan
+# Fetch/build libmodbus from Conan Center and emit pkg-config files into ./.conan
 set -euo pipefail
 cd "$(dirname "$0")/.."
 conan profile detect --exist-ok >/dev/null

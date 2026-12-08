@@ -1,5 +1,9 @@
 import CLibmodbus
+#if canImport(Darwin)
 import Darwin
+#elseif canImport(Glibc)
+import Glibc
+#endif
 
 /// A libmodbus failure. `errno` is captured immediately after the failing call.
 public struct ModbusError: Error, CustomStringConvertible, Equatable, Sendable {
