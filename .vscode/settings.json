@@ -1,0 +1,13 @@
+{
+  // Lets SwiftPM find open62541 built by Conan (run ./scripts/bootstrap.sh once first).
+  "swift.swiftEnvironmentVariables": {
+    "PKG_CONFIG_PATH": "${workspaceFolder}/.conan"
+  },
+  // Only needed with Command Line Tools (no Xcode): Testing.framework lives outside the default search path.
+  // With full Xcode installed these flags are harmless.
+  "swift.additionalTestArguments": [
+    "-Xswiftc", "-F/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+    "-Xlinker", "-F/Library/Developer/CommandLineTools/Library/Developer/Frameworks",
+    "-Xlinker", "-rpath", "-Xlinker", "/Library/Developer/CommandLineTools/Library/Developer/Frameworks"
+  ]
+}

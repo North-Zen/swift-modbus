@@ -1,0 +1,8 @@
+[requires]
+libmodbus/3.1.12
+
+[options]
+libmodbus/*:shared=False
+
+[generators]
+PkgConfigDeps

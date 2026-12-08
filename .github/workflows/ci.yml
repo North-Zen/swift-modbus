@@ -1,0 +1,10 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install conan cmake pkgconf
+      - run: ./scripts/bootstrap.sh
+      - run: source scripts/env.sh && swift build && swift test

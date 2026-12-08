@@ -1,0 +1,5 @@
+.build/
+.conan/
+.swiftpm/
+*.xcodeproj
+.DS_Store

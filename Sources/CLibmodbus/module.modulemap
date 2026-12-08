@@ -1,0 +1,4 @@
+module CLibmodbus [system] {
+    header "shim.h"
+    export *
+}
