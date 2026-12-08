@@ -5,6 +5,7 @@ library supplied by [Conan Center](https://conan.io/center/recipes/libmodbus) in
 Sister project of [swift-opcua](https://github.com/North-Zen/swift-opcua).
 
 > Status: early. Master (client) over TCP/RTU, and a simple TCP slave (server) for simulators/tests.
+> Behavior is defined in [SPEC.md](SPEC.md) (EARS + RFC 2119); every requirement ID appears in a test name, checked by `scripts/check-spec.sh`.
 
 ## How it fits together
 
