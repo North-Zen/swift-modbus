@@ -1,6 +1,10 @@
+<p align="center"><img src="docs/swift.png" width="280" alt="Swift"></p>
+
 <h1 align="center">-ོ Swift Modbus</h1>
 
 <p align="center"><b>Wrapped</b> · C library: <a href="https://libmodbus.org/">libmodbus</a> (via Conan)</p>
+
+<p align="center"><sub>Not affiliated with Apple. Swift and the Swift logo are trademarks of Apple Inc.</sub></p>
 
 A small Swift wrapper around [libmodbus](https://libmodbus.org/) (Modbus TCP and RTU), with the C
 library supplied by [Conan Center](https://conan.io/center/recipes/libmodbus) instead of vendored sources.
