@@ -1,4 +1,6 @@
-# swift-modbus
+# -ོ Swift Modbus
+
+> **Wrapped** · C library: [libmodbus](https://libmodbus.org/) (via Conan)
 
 A small Swift wrapper around [libmodbus](https://libmodbus.org/) (Modbus TCP and RTU), with the C
 library supplied by [Conan Center](https://conan.io/center/recipes/libmodbus) instead of vendored sources.
