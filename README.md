@@ -1,6 +1,6 @@
-<p align="center"><img src="docs/swift.png" width="280" alt="Swift"></p>
+<p align="center"><img src="docs/swift.png" width="100%" alt="Swift"></p>
 
-<h1 align="center">-ོ Swift Modbus</h1>
+<h1 align="center">Swift Modbus</h1>
 
 <p align="center"><b>Wrapped</b> · C library: <a href="https://libmodbus.org/">libmodbus</a> (via Conan)</p>
 
